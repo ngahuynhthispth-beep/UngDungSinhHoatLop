@@ -378,7 +378,16 @@
   function teacherDieuHanh() {
     var pc = progressCounts();
     var next = C.nextPhase(state.current.phase);
-    var html = '<div class="grid c3">'
+    var html = '';
+    html += '<div class="card"><h2>Tiêu chí tuần này (chọn 3–5)</h2><div class="row">'
+      + state.settings.criteriaBank.map(function (cr) {
+          var sel = state.settings.selectedCriteria.indexOf(cr) !== -1;
+          return '<button data-act="toggle-criterion" data-cr="' + esc(cr) + '"'
+            + (sel ? ' class="sel"' : '') + '>' + (sel ? '✓ ' : '') + esc(cr) + '</button>';
+        }).join('')
+      + '</div><p><small>Đổi tiêu chí áp dụng cho buổi chưa bắt đầu. Buổi đang chạy giữ tiêu chí đã chốt lúc bắt đầu.</small></p></div>';
+
+    html += '<div class="grid c3">'
       + '<div class="card center"><div class="big-num">' + pc.total + '</div>Học sinh</div>'
       + '<div class="card center"><div class="big-num">4</div>Tổ</div>'
       + '<div class="card center"><div class="big-num">' + state.settings.groups.length
@@ -388,22 +397,17 @@
       + '<p>Đã tự đánh giá: <strong>' + pc.sent + '/' + pc.total + '</strong> · '
       + 'Tổ đã chốt: <strong>' + pc.reviewed + '/' + pc.total + '</strong></p>'
       + '<div class="row">'
-      + (next ? '<button class="primary" data-act="phase-next">Chuyển sang: '
-          + C.PHASE_LABELS[next] + ' →</button>' : '')
+      + (next ? '<button class="primary" data-act="phase-next">'
+          + (state.current.phase === 'chuanbi'
+            ? '▶ Bắt đầu buổi sinh hoạt'
+            : 'Chuyển sang: ' + C.PHASE_LABELS[next] + ' →')
+          + '</button>' : '')
       + (state.current.phase !== 'chuanbi'
           ? '<button class="ghost" data-act="phase-back">← Quay lại bước trước</button>' : '')
       + '<span class="spacer"></span>'
       + '<button class="ghost" data-act="logout">Đăng xuất</button></div>'
       + '<p><small>Máy cô cần mở trang này trong buổi sinh hoạt để nhận bài các nhóm gửi lên. '
       + 'Wifi yếu thì iPad lưu tạm và tự gửi lại khi có mạng.</small></p></div>';
-
-    html += '<div class="card"><h2>Tiêu chí tuần này (chọn 3–5)</h2><div class="row">'
-      + state.settings.criteriaBank.map(function (cr) {
-          var sel = state.settings.selectedCriteria.indexOf(cr) !== -1;
-          return '<button data-act="toggle-criterion" data-cr="' + esc(cr) + '"'
-            + (sel ? ' class="sel"' : '') + '>' + (sel ? '✓ ' : '') + esc(cr) + '</button>';
-        }).join('')
-      + '</div><p><small>Đổi tiêu chí áp dụng cho buổi chưa bắt đầu. Buổi đang chạy giữ tiêu chí đã chốt lúc bắt đầu.</small></p></div>';
 
     html += '<h2>Bản đồ tiến độ các nhóm</h2><div class="progress-map">'
       + state.settings.groups.map(function (g) {
